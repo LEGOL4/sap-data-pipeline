@@ -1,0 +1,39 @@
+table raw_sales_order_monthly_count
+	lineageTag: eb7d9e53-a731-4036-9ae9-053b62c7bb06
+
+	measure 'Pedidos reales' = CALCULATE(SUM(raw_sales_order_monthly_count[pedidos]), KEEPFILTERS(raw_sales_order_monthly_count[mes] < DATE(2026,12,1)))
+		formatString: #,0
+		lineageTag: 643ea24c-bc83-4cdd-8b82-65e032eea598
+
+	column mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 91921744-9a9d-4480-ae22-a9e855db6f05
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column pedidos
+		dataType: int64
+		formatString: 0
+		lineageTag: 69607d74-1128-4931-895c-85698fdd64ba
+		summarizeBy: sum
+		sourceColumn: pedidos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition raw_sales_order_monthly_count = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\Leonardo\Desktop\Proyecto\sap-data-pipeline\data\raw_sales_order_monthly_count.csv"),[Delimiter=",", Columns=2, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"mes", type date}, {"pedidos", Int64.Type}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

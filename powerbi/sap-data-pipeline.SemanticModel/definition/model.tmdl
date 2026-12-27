@@ -1,0 +1,21 @@
+model Model
+	culture: es-MX
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-MX
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["raw_sales_order_monthly_count","stg_order_to_bill","stg_billing_document"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table raw_sales_order_monthly_count
+ref table stg_order_to_bill
+ref table stg_billing_document
+
+ref cultureInfo es-MX
+

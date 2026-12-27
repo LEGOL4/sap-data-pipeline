@@ -1,0 +1,157 @@
+table stg_billing_document
+	lineageTag: ee51f73d-860e-4a0a-8454-9b0ff41e7a23
+
+	measure 'Facturas abiertas' = CALCULATE(COUNTROWS(stg_billing_document), stg_billing_document[BillingDocumentClearingStatus] = "A")
+		formatString: #,0
+		lineageTag: a41cf1f5-dfd8-4a74-a435-1a07ff2d5ff3
+
+	measure 'Abiertas mas de 1 año' = CALCULATE(COUNTROWS(stg_billing_document), stg_billing_document[BillingDocumentClearingStatus] = "A", FILTER(stg_billing_document, NOT ISBLANK(stg_billing_document[due_date]) && DATEDIFF(stg_billing_document[due_date], DATE(2026,12,26), DAY) > 365))
+		formatString: #,0
+		lineageTag: 6a06aaa0-8b38-4cfa-a0d8-62b3382b63f7
+
+	measure 'Abiertas sin vencimiento' = CALCULATE(COUNTROWS(stg_billing_document), stg_billing_document[BillingDocumentClearingStatus] = "A", FILTER(stg_billing_document, ISBLANK(stg_billing_document[due_date]))) + 0
+		formatString: #,0
+		lineageTag: 9e7a5fde-e302-4d96-9859-feb3d9843567
+
+	column Tramo
+		dataType: string
+		lineageTag: 3a4e2431-8459-4777-9462-5a64d0742809
+		summarizeBy: none
+		sourceColumn: Tramo
+
+	column BillingDocument
+		dataType: string
+		lineageTag: 52e62a03-cb03-4fec-a288-46193f6771a9
+		summarizeBy: none
+		sourceColumn: BillingDocument
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillingDocumentType
+		dataType: string
+		lineageTag: 2823d8f4-a426-4b8f-9932-e37381a78393
+		summarizeBy: none
+		sourceColumn: BillingDocumentType
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 378bdf6a-e680-4713-95f4-87aa5f7aa12f
+		summarizeBy: none
+		sourceColumn: billing_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SoldToParty
+		dataType: string
+		lineageTag: 50d22427-3e47-465b-a465-f87d2ebdd787
+		summarizeBy: none
+		sourceColumn: SoldToParty
+
+		annotation SummarizationSetBy = Automatic
+
+	column PayerParty
+		dataType: string
+		lineageTag: 1e2d9449-5ae0-485c-b438-a41fa101cd3c
+		summarizeBy: none
+		sourceColumn: PayerParty
+
+		annotation SummarizationSetBy = Automatic
+
+	column TransactionCurrency
+		dataType: string
+		lineageTag: 163d1a39-b364-4fb3-a3fb-4c266f1ac1e8
+		summarizeBy: none
+		sourceColumn: TransactionCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_amount_signed
+		dataType: double
+		lineageTag: 92898d06-53c3-4e1e-af3e-d0d04a74ff27
+		summarizeBy: sum
+		sourceColumn: net_amount_signed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CustomerPaymentTerms
+		dataType: string
+		lineageTag: cfe29687-a2d7-44ee-99cb-fbd537df6e8b
+		summarizeBy: none
+		sourceColumn: CustomerPaymentTerms
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_days
+		dataType: int64
+		formatString: 0
+		lineageTag: b5acb653-e62f-48b9-adb5-e93eb6e669fd
+		summarizeBy: sum
+		sourceColumn: payment_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column due_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cf3fc0a8-8938-4950-ab90-ed9857c13041
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column BillingDocumentClearingStatus
+		dataType: string
+		lineageTag: 26752d26-c0a4-4f9a-bdd2-e616f09cfc7d
+		summarizeBy: none
+		sourceColumn: BillingDocumentClearingStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 51b4bf7f-9e61-4b0d-b589-6f3563449c1a
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		dataType: string
+		lineageTag: 9df6037c-57cd-4368-9359-659aaec6bae2
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountingDocument
+		dataType: string
+		lineageTag: 2b659cfd-b2e2-45c4-9574-9c0237fbd8de
+		summarizeBy: none
+		sourceColumn: AccountingDocument
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_billing_document = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\Leonardo\Desktop\Proyecto\sap-data-pipeline\data\stg_billing_document.csv"),[Delimiter=",", Columns=14, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"BillingDocument", type text}, {"BillingDocumentType", type text}, {"billing_date", type date}, {"SoldToParty", type text}, {"PayerParty", type text}, {"TransactionCurrency", type text}, {"net_amount_signed", type number}, {"CustomerPaymentTerms", type text}, {"payment_days", Int64.Type}, {"due_date", type date}, {"BillingDocumentClearingStatus", type text}, {"CompanyCode", type text}, {"FiscalYear", type text}, {"AccountingDocument", type text}}),
+				    Agregada = Table.AddColumn(#"Tipo cambiado", "Tramo", each if [due_date] = null then "0. Sin vencimiento" else let d = Duration.Days(#date(2026,12,26) - [due_date]) in if d <= 0 then "1. No vencida" else if d <= 30 then "2. 1-30 días" else if d <= 90 then "3. 31-90 días" else if d <= 365 then "4. 91-365 días" else "5. Más de 365 días", type text)
+				in
+				    Agregada
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

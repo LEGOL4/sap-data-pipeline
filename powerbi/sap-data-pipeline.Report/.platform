@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "sap-data-pipeline"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "530ce3a6-5e32-4828-a154-c4bdb8bfa46d"
+  }
+}

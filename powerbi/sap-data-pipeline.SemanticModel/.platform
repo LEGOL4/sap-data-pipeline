@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sap-data-pipeline"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "035c355e-377d-4b67-8271-306a7e4c5061"
+  }
+}

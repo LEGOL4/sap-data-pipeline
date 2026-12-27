@@ -1,0 +1,94 @@
+table stg_order_to_bill
+	lineageTag: 30241813-e930-4e74-98ee-27cb7b2ca123
+
+	measure 'Mediana dias a factura' = CALCULATE(MEDIAN(stg_order_to_bill[days_to_bill]), stg_order_to_bill[days_to_bill] >= 0)
+		formatString: 0.0
+		lineageTag: d2ca1314-d60e-482b-82df-b65cb2e3da90
+
+	measure '% facturado en 7 dias' = DIVIDE(CALCULATE(COUNTROWS(stg_order_to_bill), stg_order_to_bill[days_to_bill] >= 0, stg_order_to_bill[days_to_bill] <= 7), CALCULATE(COUNTROWS(stg_order_to_bill), stg_order_to_bill[days_to_bill] >= 0))
+		formatString: 0.0%
+		lineageTag: 535cc4e6-6b10-4eed-a51f-73964db5d264
+
+	measure 'Casos con factura anterior al pedido' = CALCULATE(COUNTROWS(stg_order_to_bill), stg_order_to_bill[days_to_bill] < 0) + 0
+		formatString: #,0
+		lineageTag: 93f26139-becc-4d9c-ab3d-2217868c67a7
+
+	measure 'Casos validos' = CALCULATE(COUNTROWS(stg_order_to_bill), stg_order_to_bill[days_to_bill] >= 0)
+		formatString: #,0
+		lineageTag: c6e0634e-f375-44cc-ba2a-bb924b29885d
+
+	column Rango
+		dataType: string
+		lineageTag: d55dd750-e2a8-48ce-8152-f15e3fcd5102
+		summarizeBy: none
+		sourceColumn: Rango
+
+	column Anio
+		dataType: int64
+		lineageTag: 018f173c-2b28-44e3-af19-713f9791e9d9
+		summarizeBy: none
+		sourceColumn: Anio
+
+	column sales_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a542ec4-cc41-45a7-b976-d6c39c41eb9a
+		summarizeBy: sum
+		sourceColumn: sales_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_document
+		dataType: int64
+		formatString: 0
+		lineageTag: d483577c-6656-480e-af8a-908344eed08a
+		summarizeBy: sum
+		sourceColumn: billing_document
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ce0aa825-105f-442b-9f4d-867c049c9696
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column billing_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 80fa0623-f439-4553-9c9d-cdf4beb50075
+		summarizeBy: none
+		sourceColumn: billing_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_bill
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cd598d1-207d-487a-8eb1-1421db3cf570
+		summarizeBy: sum
+		sourceColumn: days_to_bill
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_order_to_bill = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\Leonardo\Desktop\Proyecto\sap-data-pipeline\data\stg_order_to_bill.csv"),[Delimiter=",", Columns=5, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"sales_order", Int64.Type}, {"billing_document", Int64.Type}, {"order_date", type date}, {"billing_date", type date}, {"days_to_bill", Int64.Type}}),
+				    Agregada = Table.AddColumn(#"Tipo cambiado", "Anio", each Date.Year([order_date]), Int64.Type),
+				    ConRango = Table.AddColumn(Agregada, "Rango", each if [days_to_bill] < 0 then null else if [days_to_bill] = 0 then "1. Mismo día" else if [days_to_bill] <= 7 then "2. 1-7 días" else if [days_to_bill] <= 30 then "3. 8-30 días" else "4. Más de 30 días", type text)
+				in
+				    ConRango
+
+	annotation PBI_ResultType = Table
+
